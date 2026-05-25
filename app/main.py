@@ -49,6 +49,12 @@ app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="stat
 app.include_router(api_router)
 
 
+@app.get("/healthz")
+def healthz():
+    """Render·Railway 등 PaaS 헬스 체크용 가벼운 엔드포인트."""
+    return {"status": "ok"}
+
+
 @app.get("/")
 def board(request: Request):
     return templates.TemplateResponse(request, "board.html", {})

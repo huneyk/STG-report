@@ -274,7 +274,13 @@ A. 일부 프록시(특히 무료 PaaS의 리버스 프록시)는 SSE 스트림�
 
 배포 방법은 [DEPLOY.md](DEPLOY.md) 참고 (Render.com, Railway, Docker 등).
 
-> SQLite 파일(`data/stylegrapher.db`)이 컨테이너 재배포 시 사라지지 않도록 **영속 디스크/볼륨**을 `data/` 경로에 마운트해야 합니다. Render/Railway 등 무료 플랜은 파일 영속을 보장하지 않으므로 데이터 손실이 발생할 수 있다는 점에 주의하세요.
+요약:
+- `render.yaml` 포함 → Render **New → Blueprint** 한 번에 배포 가능
+- 헬스 체크: `/healthz`
+- 컨테이너 내 DB 경로: `$DATA_DIR` (기본 `/app/data`) → SQLite 파일 위치
+- Free 플랜은 영속 디스크 미지원 → 데이터 보존 필요 시 Starter 이상 + Disk `/app/data` 마운트
+
+> SQLite 파일(`$DATA_DIR/stylegrapher.db`)이 컨테이너 재배포 시 사라지지 않도록 **영속 디스크/볼륨**을 `/app/data` 경로에 마운트해야 합니다. Render/Railway 등 무료 플랜은 파일 영속을 보장하지 않으므로 데이터 손실이 발생할 수 있다는 점에 주의하세요.
 
 ---
 

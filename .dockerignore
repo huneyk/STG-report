@@ -1,9 +1,28 @@
+.git
+.gitignore
+.cursor
 .venv
 vENV
 __pycache__
+**/__pycache__
 *.pyc
-data
-.git
-.cursor
+*.pyo
+*.pyd
 *.db
+data
+.env
+.env.*
+
+# 로컬 전용 파일 (Cloudflare 터널 등)
+cloudflared.exe
+cloudflared-*.txt
+start-tunnel.ps1
+
+# 샘플/CSV
 customers_100.csv
+
+# 문서·IDE 메타
+*.md
+.vscode
+.idea
+.DS_Store

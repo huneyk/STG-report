@@ -5,3 +5,13 @@ __pycache__/
 .venv/
 vENV/
 .env
+.env.*
+
+# 로컬 터널/임시
+cloudflared.exe
+cloudflared-*.txt
+
+# 에디터/OS
+.DS_Store
+.vscode/
+.idea/

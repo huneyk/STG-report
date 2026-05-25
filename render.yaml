@@ -1,10 +1,31 @@
-# Render.com 배포 — https://render.com 에서 New > Blueprint 로 연결
+# Render Blueprint  ─  https://render.com  →  New  →  Blueprint  →  Connect this repo
+#
+# 무료(free) 플랜으로 시작하고, 데이터 영속이 필요할 때 아래 `disk` 블록 주석을 풀면
+# Starter 이상 플랜에서 SQLite 파일이 재배포·재시작 후에도 보존됩니다.
+
 services:
   - type: web
     name: stylegrapher
     runtime: docker
     plan: free
-    healthCheckPath: /
+    region: singapore           # 한국에서 가까운 리전 (필요시 oregon/frankfurt 등으로 변경)
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
     envVars:
       - key: PORT
         value: "8000"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: DATA_DIR
+        value: /app/data        # 디스크를 마운트하면 동일 경로로 자동 영속화됨
+
+    # ───────────────────────────────────────────────────────────────
+    # 💾 데이터 영속화: Starter($7/월) 이상 플랜으로 업그레이드 후 주석 해제
+    #    Free 플랜에서는 disks 항목이 적용되지 않으므로 함께 plan: starter 로 바꿔야 합니다.
+    # ───────────────────────────────────────────────────────────────
+    # disk:
+    #   name: stylegrapher-data
+    #   mountPath: /app/data
+    #   sizeGB: 1

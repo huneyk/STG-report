@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
@@ -28,8 +29,11 @@ from sqlalchemy.orm import (
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
-DATA_DIR.mkdir(exist_ok=True)
+
+# 영속 디스크 마운트 경로 우선 (Render Disk, Railway Volume 등)
+# DATA_DIR 환경변수 → 기본값 BASE_DIR/data
+DATA_DIR = Path(os.environ.get("DATA_DIR", BASE_DIR / "data"))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "stylegrapher.db"
 
 DATABASE_URL = f"sqlite:///{DB_PATH}"
