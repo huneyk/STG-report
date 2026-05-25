@@ -44,7 +44,7 @@
    | Language | **Docker** |
    | Dockerfile Path | `./Dockerfile` |
    | Branch | `main` |
-   | Instance Type | Free (또는 Starter 이상) |
+   | Instance Type | **Starter** (디스크 부착 필수) |
    | Health Check Path | `/healthz` |
 4. **Environment** 탭에서 환경변수 추가:
    - `PORT` = `8000`
@@ -54,22 +54,26 @@
 
 ---
 
-## 💾 데이터 영속화 (Free 플랜에서는 불가)
+## 💾 데이터 영속화 (Starter 플랜 + Disk)
 
-Render **Free 플랜은 영속 디스크를 지원하지 않습니다**. 재배포·15분 비활성 슬립 후 컨테이너가 재생성되면서 SQLite 파일이 초기화될 수 있습니다.
+본 저장소의 `render.yaml`은 기본적으로 **Starter 플랜 + 1GB 영속 디스크**(`/app/data`) 로 설정돼 있습니다.
 
-데이터 보존이 필요하면:
+```yaml
+plan: starter
+disk:
+  name: stylegrapher-data
+  mountPath: /app/data
+  sizeGB: 1
+envVars:
+  - key: DATA_DIR
+    value: /app/data
+```
 
-1. 서비스 **Settings → Instance Type → Starter** ($7/월~) 로 업그레이드
-2. **Disks** 메뉴 → **Add Disk**
-   | 항목 | 값 |
-   |---|---|
-   | Name | `stylegrapher-data` |
-   | Mount Path | `/app/data` |
-   | Size | `1 GB` |
-3. 저장하면 자동 재배포 → 이후 SQLite 파일이 영구 보존됨
+→ Blueprint 적용 시 자동으로 디스크가 생성되어 SQLite 파일이 재배포·재시작 후에도 보존됩니다.
 
-또는 `render.yaml`의 `disk:` 블록 주석을 풀고 `plan: starter` 로 바꾼 뒤 push 해도 됩니다.
+비용은 Render 정책에 따라 **Starter 인스턴스 $7/월 + Disk 1GB $0.25/월** 수준입니다 (요금은 Render 측 변경 가능).
+
+> 디스크 크기를 늘리고 싶으면 `sizeGB` 값을 키운 뒤 push 하면 됩니다. 디스크는 **줄이는 것은 불가**하므로 처음에는 작게 시작하세요.
 
 ---
 
@@ -86,12 +90,13 @@ docker run --rm -p 8000:8000 -v "$(pwd)/data:/app/data" stylegrapher
 
 ---
 
-## ⚠️ 무료 플랜 운영 시 알아둘 점
+## ⚠️ Starter 플랜 운영 시 알아둘 점
 
-- **콜드 스타트**: 15분간 요청이 없으면 컨테이너가 잠들어 다음 요청이 30~60초 지연됩니다.
-- **데이터 휘발성**: 재배포·재시작 시 `data/stylegrapher.db` 가 사라질 수 있습니다.
-- **SSE 끊김**: 무료 플랜 프록시는 장기 연결을 끊기도 합니다. 클라이언트는 자동 재연결하므로 일시적 끊김은 무해합니다.
-- **대역폭/시간 제한**: 월 사용량을 초과하면 일시 정지됩니다. 운영용으로는 Starter 이상을 권장합니다.
+- **콜드 스타트 없음**: 15분 무요청 슬립이 없어 응답 지연이 없습니다.
+- **데이터 영속**: `/app/data` 가 디스크에 마운트되어 재배포·재시작 후에도 SQLite 파일이 그대로 유지됩니다.
+- **단일 인스턴스**: 디스크가 한 인스턴스에 묶이기 때문에 수평 확장(여러 인스턴스 동시 실행)은 권장되지 않습니다. SQLite 특성상 단일 인스턴스 권장.
+- **SSE**: Starter 이상은 장기 연결을 안정적으로 유지합니다. 그래도 클라이언트는 자동 재연결합니다.
+- **디스크 백업**: Render Disk 자체는 자동 스냅샷이 없습니다. 정기적으로 `data/stylegrapher.db` 를 다운로드해서 백업하세요 (Render Shell 또는 별도 백업 잡 사용).
 
 ---
 
