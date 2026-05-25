@@ -1,0 +1,10 @@
+# Render.com 배포 — https://render.com 에서 New > Blueprint 로 연결
+services:
+  - type: web
+    name: stylegrapher
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "8000"

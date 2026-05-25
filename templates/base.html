@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}StyleGrapher{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <div class="brand-wrap">
+        <a class="brand" href="/">StyleGrapher</a>
+        <div class="date-picker" id="date-picker">
+          <button type="button" class="header-date-btn" id="header-date-btn" aria-expanded="false" aria-haspopup="listbox"></button>
+          <ul class="date-picker-list" id="date-picker-list" role="listbox" hidden></ul>
+        </div>
+      </div>
+      <nav>
+        <a href="/">오늘 업무</a>
+        <a href="/report">업무보고</a>
+      </nav>
+    </div>
+  </header>
+  <main class="{% block main_class %}container{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', path='store.js') }}"></script>
+  <script src="{{ url_for('static', path='header-date.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

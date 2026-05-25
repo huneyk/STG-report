@@ -1,0 +1,9 @@
+.venv
+vENV
+__pycache__
+*.pyc
+data
+.git
+.cursor
+*.db
+customers_100.csv
